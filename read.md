@@ -1,58 +1,29 @@
-# Project Readme (read.md)
+# Name_generation — brief summary
 
-This file briefly explains the purpose of each file in this repository. Replace the placeholder filenames and descriptions below with the actual filenames and concise explanations specific to your project.
+This repository contains several Jupyter notebooks that implement and experiment with character-level name generation models (from simple bigrams through multi-layer MLPs). All notebooks expect the data file names.txt in the repository root.
 
-## Overview
-A short one-line summary of the project:
-- Purpose: A brief summary of what this repository does (e.g., "A small name-generation utility", "Scripts and data for generating random names", etc.).
+Notebooks
+- makemore_part1_bigrams.ipynb: builds bigram counts from names.txt, visualizes the transition matrix, computes conditional probabilities and samples names by multinomial sampling from the bigram model.
+- makemore_part2_mlp.ipynb: implements a small MLP that uses fixed-size character context (block_size=3) with learned embeddings. Key details: embedding dim ~10, hidden layer 200, cross-entropy loss, training with SGD (lr 0.1 then 0.01). Includes sampling code to generate new names.
+- make_more_3.ipynb: earlier experiments with a single hidden layer model and manual batch normalization. Shows training logs, visualizations of activations, and sampling examples.
+- make_more_4.ipynb: detailed numerical/analytic gradient checks for BatchNorm and intermediate tensors — used to confirm backward pass correctness when implementing batchnorm by hand.
+- make_more_5.ipynb: larger implementation that composes embedding, FlattenConsecutive (to merge consecutive embeddings), multiple linear+BatchNorm+Tanh blocks and final linear output. Trains for many iterations and includes evaluation (train/val loss) and sampling.
 
-## Files
+Data
+- names.txt: newline-separated names used to build datasets. Notebooks create X/Y training examples by sliding a context window and adding a '.' terminator.
 
-1. Filename: <file-1.ext>
-   - Purpose: Briefly describe what this file does.
-   - Key points:
-     - Main responsibilities / functions
-     - Input / output (if any)
-     - How it is typically used
+Dependencies
+- Python 3
+- PyTorch (torch)
+- matplotlib
+- Jupyter / JupyterLab
 
-2. Filename: <file-2.ext>
-   - Purpose: Briefly describe what this file does.
-   - Key points:
-     - Main responsibilities / functions
-     - Input / output (if any)
-     - How it is typically used
+How to run
+1. Open a notebook in Jupyter in the repository root (so it can read names.txt).
+2. Run the cells from top to bottom. Training loops include printed progress messages; sampling cells near the end print generated names.
+3. To reproduce results, keep the random seeds in the notebooks (they use torch.manual_seed / torch.Generator seeds).
 
-3. Filename: <file-3.ext>
-   - Purpose: Briefly describe what this file does.
-   - Key points:
-     - Main responsibilities / functions
-     - Input / output (if any)
-     - How it is typically used
-
-4. Filename: <file-4.ext>
-   - Purpose: Briefly describe what this file does.
-   - Key points:
-     - Main responsibilities / functions
-     - Input / output (if any)
-     - How it is typically used
-
-5. Filename: <file-5.ext>
-   - Purpose: Briefly describe what this file does.
-   - Key points:
-     - Main responsibilities / functions
-     - Input / output (if any)
-     - How it is typically used
-
-## How to use
-- Quick start: add the minimal steps required to run or use the project (for example: "Install dependencies: `pip install -r requirements.txt`", "Run: `python main.py`", etc.)
-- Notes: any special environment variables, API keys, or dataset files required.
-
-## Contributing / Contact
-- Brief instruction about contributing or who to contact (e.g., open an issue, submit a PR, contact the repo owner).
-
-## Examples (optional)
-- Provide one or two example commands and expected outputs.
-
----
-
-Replace each placeholder `<file-x.ext>` and its description with the actual filenames and one- or two-sentence descriptions that explain what they do.
+Notes
+- Models are implemented from scratch mostly using tensor operations (not torch.nn.Module), so the code is educational and easy to inspect.
+- Hyperparameters (embedding size, hidden dims, block_size, learning rate, number of steps) are easy to change at the top of each notebook.
+- Use the sampling cells to generate names after training is complete.
